@@ -4,7 +4,7 @@ Strava for volunteering, with the paperwork done properly.
 
 Volunteers book shifts, log their hours and see what their time became. Organisations plan shifts, confirm hours, keep the volunteer register and always know who is insured.
 
-**[Open the live demo](https://pvjustin16.github.io/impact/)** (English and Italian, sample data only)
+**[Open the live demo](https://pvjustin16.github.io/Impact/)** (English and Italian, sample data only)
 
 ![Impact on a phone and on a computer](docs/screenshot.png)
 
