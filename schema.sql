@@ -10,6 +10,7 @@ CREATE TABLE people (
   birth_date    TEXT,
   birth_place   TEXT,
   residence     TEXT,
+  weekly_goal   REAL NOT NULL DEFAULT 3,    -- hours per week
   created_at    TEXT NOT NULL
 );
 
@@ -79,16 +80,42 @@ CREATE TABLE insurer_notices (
   sent_on  TEXT NOT NULL
 );
 
+-- Work that an organisation plans, and the people who booked a place.
+CREATE TABLE shifts (
+  id     INTEGER PRIMARY KEY,
+  org_id INTEGER NOT NULL REFERENCES organisations(id),
+  title  TEXT NOT NULL,
+  area   TEXT NOT NULL,
+  day    TEXT NOT NULL,
+  starts TEXT NOT NULL,                     -- 'HH:MM'
+  ends   TEXT NOT NULL,
+  places INTEGER NOT NULL CHECK (places > 0),
+  CHECK (ends > starts)
+);
+
+CREATE TABLE bookings (
+  shift_id  INTEGER NOT NULL REFERENCES shifts(id) ON DELETE CASCADE,
+  person_id INTEGER NOT NULL REFERENCES people(id),
+  PRIMARY KEY (shift_id, person_id)
+);
+
 CREATE TABLE activities (
   id         INTEGER PRIMARY KEY,
   person_id  INTEGER NOT NULL REFERENCES people(id),
   org_id     INTEGER NOT NULL REFERENCES organisations(id),
+  shift_id   INTEGER REFERENCES shifts(id), -- empty when the work was not a planned shift
   title      TEXT NOT NULL,
   area       TEXT NOT NULL,
   done_on    TEXT NOT NULL,
   hours      REAL NOT NULL CHECK (hours >= 0.5 AND hours <= 12),
-  status     TEXT NOT NULL DEFAULT 'waiting' CHECK (status IN ('waiting', 'confirmed', 'declined'))
+  result      INTEGER CHECK (result > 0),   -- what this person achieved, for example 40 ...
+  result_kind TEXT CHECK (result_kind IN ('meals', 'kg', 'plants', 'children', 'visits')),
+  status      TEXT NOT NULL DEFAULT 'waiting' CHECK (status IN ('waiting', 'confirmed', 'declined')),
+  CHECK ((result IS NULL) = (result_kind IS NULL))
 );
+CREATE UNIQUE INDEX one_log_per_shift ON activities (person_id, shift_id) WHERE shift_id IS NOT NULL;
+CREATE INDEX activities_by_org ON activities (org_id, done_on);
+CREATE INDEX activities_by_person ON activities (person_id, done_on);
 
 CREATE TABLE thanks (
   activity_id INTEGER NOT NULL REFERENCES activities(id),
