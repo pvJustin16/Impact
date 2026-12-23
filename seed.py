@@ -8,7 +8,8 @@ from pathlib import Path
 
 from werkzeug.security import generate_password_hash
 
-from app import HERE, add_register_entry, connect, create_tables, today
+from app import today
+from store import HERE, add_register_entry, connect, create_tables
 
 SAMPLE_PASSWORD = "impact-sample"
 
@@ -22,9 +23,9 @@ def fill(db):
 
     password = generate_password_hash(SAMPLE_PASSWORD)
     for p in data["people"]:
-        db.execute("INSERT INTO people (id, name, email, password_hash, birth_date, birth_place, residence, created_at) "
-                   "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-                   (p["id"], p["name"], p["email"], password, p["birth_date"], p["birth_place"], p["residence"], ago(220)))
+        db.execute("INSERT INTO people (id, name, email, password_hash, birth_date, birth_place, residence, weekly_goal, created_at) "
+                   "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                   (p["id"], p["name"], p["email"], password, p["birth_date"], p["birth_place"], p["residence"], p["weekly_goal"], ago(220)))
     for o in data["organisations"]:
         db.execute("INSERT INTO organisations VALUES (:id, :name, :area, :cause, :about)", o)
     for s in data["staff"]:
@@ -50,11 +51,17 @@ def fill(db):
     for r in data["requests"]:
         db.execute("INSERT INTO memberships (person_id, org_id, status, requested_on) VALUES (?, ?, 'requested', ?)",
                    (r["person"], r["org"], ago(r["ago"])))
-    for a in reversed(data["activities"]):
+    for s in data["shifts"]:
+        shift_id = db.execute("INSERT INTO shifts (org_id, title, area, day, starts, ends, places) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                              (s["org"], s["title"], s["area"], ago(-s["in"]), s["starts"], s["ends"], s["places"])).lastrowid
+        db.executemany("INSERT INTO bookings VALUES (?, ?)", [(shift_id, p) for p in s["booked"]])
+    for a in data["activities"]:
         activity_id = db.execute(
-            "INSERT INTO activities (person_id, org_id, title, area, done_on, hours, status) VALUES (?, ?, ?, ?, ?, ?, ?)",
-            (a["person"], a["org"], a["title"], a["area"], ago(a["ago"]), a["hours"], a["status"])).lastrowid
-        db.executemany("INSERT INTO thanks VALUES (?, ?)", [(activity_id, p) for p in a.get("thanks", [])])
+            "INSERT INTO activities (person_id, org_id, title, area, done_on, hours, result, result_kind, status) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (a["person"], a["org"], a["title"], a["area"], ago(a["ago"]), a["hours"], a.get("result"), a.get("result_kind"),
+             a["status"])).lastrowid
+        db.executemany("INSERT INTO thanks VALUES (?, ?)", [(activity_id, p) for p in a["thanks"]])
 
 
 if __name__ == "__main__":
