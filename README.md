@@ -2,26 +2,26 @@
 
 Strava for volunteering, with the paperwork done properly.
 
-Volunteers log their hours and thank each other. Organisations confirm the hours, keep their volunteer register and see who is insured. Every confirmed hour adds one tile to a shared mosaic.
+Volunteers book shifts, log their hours and see what their time became. Organisations plan shifts, confirm hours, keep the volunteer register and always know who is insured.
 
 **[Open the live demo](https://pvjustin16.github.io/impact/)** (English and Italian, sample data only)
 
-![The Impact feed on a phone and the organisation page](docs/screenshot.png)
+![Impact on a phone and on a computer](docs/screenshot.png)
 
 ## Why
 
 In Italy, organisations in the Terzo Settore must list their regular volunteers in a register and insure them ([D.Lgs. 117/2017](https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2017-07-03;117), articles 17 and 18). One detail is easy to miss: cover starts at 24:00 on the day of registration. Someone who is registered in the morning and helps that same afternoon is not insured yet.
 
-Impact checks this for every logged activity and tells the organisation.
+Impact stops this before it happens. A shift can only be booked by someone who will be insured on that day.
 
 ## What it does
 
 | Volunteers | Organisations |
 |---|---|
-| Log hours and see them confirmed | Accept or decline requests to join |
-| See a feed of recent activity and say *grazie* | Confirm hours, with a warning if the person was not insured that day |
-| Follow weekly hours and streaks | Keep a register where entries are added, never changed |
-| Join organisations | Track the policy, its end date and what the insurer still needs to know |
+| Find and book shifts | Plan shifts, once or every week |
+| Log hours and results, such as meals served | Confirm hours, with a warning if the person was not insured that day |
+| Follow a weekly goal, streaks and six months of activity | See retention, insured hours and places filled |
+| Thank each other with a *grazie* | Keep a register where entries are added, never changed |
 
 ## Run it
 
@@ -44,24 +44,27 @@ python build_demo.py             # rebuild docs/index.html after changing the pa
 
 ## How it is built
 
-Python, Flask and SQLite on the server. Plain HTML, CSS and JavaScript in the browser, with no framework and no build tools.
+Python, Flask and SQLite on the server. Plain HTML, CSS and JavaScript in the browser, with no framework.
 
 | Start reading here | What is inside |
 |---|---|
-| `rules.py` | The rules, as small functions: insurance cover, weekly hours, streaks, register check |
+| `rules.py` | The rules, as small functions: insurance cover, streaks, register check |
+| `insights.py` | The analytics in SQL: weekly trends, retention, results |
 | `schema.sql` | The tables, and the triggers that block changes to the register |
+| `store.py` | The register, policies and shifts in the database |
 | `app.py` | Accounts, permissions and the JSON API |
-| `static/app.js` | The four views |
-| `static/words.js` | Every word on the page, in both languages |
+| `static/` | The page: `core.js` (state), `parts.js` (building blocks), `views.js` (screens), `app.js` (actions), `words.js` (both languages) |
 | `demo/demo.js` | A copy of the server that runs in the browser, for the public demo |
 | `sql/practice.sql` | Ten SQL questions about the data, from easy to harder |
-| `tests/` | Tests for the rules, the permissions and the full journey |
+| `tests/` | Tests for the rules, the permissions, the analytics and the full journey |
+| [`docs/design.md`](docs/design.md) | Why it looks the way it does, with the research behind it |
 
-### Three decisions worth knowing
+### Four decisions worth knowing
 
 1. **The register only grows.** Ending a volunteer adds a new entry. Database triggers refuse updates and deletes.
 2. **Changes can be detected.** Each entry stores a SHA-256 fingerprint of itself and the entry before it. If someone edits an old row behind the app's back, *Check the register* shows which one.
 3. **The browser never says which organisation it is.** The server works it out from the signed-in person, so staff cannot reach another organisation's data.
+4. **The demo cannot drift from the server.** The public demo has its own copy of the server in JavaScript. A test sends the same actions to both and compares every answer.
 
 ## The legal rules it follows
 
@@ -94,4 +97,4 @@ This is a first version for demonstration. Before an organisation uses it with r
 
 ## Credits
 
-Built by [Justin Plammootil Varghese](https://github.com/pvJustin16) with Claude Code. The typeface is Red Hat Display, under the SIL Open Font License.
+Built by [Justin Plammootil Varghese](https://github.com/pvJustin16) with Claude Code. The typeface is Geist (SIL Open Font License) and the icons are Lucide (ISC License).
