@@ -73,7 +73,7 @@ def test_every_word_exists_in_both_languages():
 
 
 def test_every_word_and_icon_used_on_the_page_exists():
-    code = "".join((ROOT / f"static/{name}.js").read_text(encoding="utf-8") for name in ("core", "parts", "views", "app"))
+    code = "".join((ROOT / f"static/{name}.js").read_text(encoding="utf-8") for name in ("core", "parts", "views", "site", "app"))
     words = (ROOT / "static/words.js").read_text(encoding="utf-8")
     missing = [w for w in set(re.findall(r"\bt\('(\w+)'", code)) if not re.search(rf"\b{w}: ", words)]
     icons = (ROOT / "static/icons.js").read_text(encoding="utf-8")

@@ -25,7 +25,7 @@ ORGS = [
     ("Quattro Passi Insieme", "Monteverde", "care", "Company and walks for older neighbours"),
 ]
 WORK = {
-    1: [("Evening kitchen shift", "Ostiense", (3, 4), "meals", (25, 48)), ("Sunday lunch service", "Ostiense", (4, 5), "meals", (35, 60)),
+    1: [("Evening kitchen shift", "Ostiense", (3, 4), "meals", (25, 48)), ("Lunch service", "Ostiense", (4, 5), "meals", (35, 60)),
         ("Market collection run", "Testaccio", (2, 2.5, 3), "kg", (30, 85))],
     2: [("Winter pruning", "Garbatella", (2, 3), None, None), ("Planted broad beans", "Garbatella", (2.5, 3.5), "plants", (18, 45)),
         ("Compost and seed swap", "Garbatella", (2, 3), "kg", (15, 40))],
@@ -73,9 +73,9 @@ shifts = [  # organisation, work, days ahead, starts, ends, places, booked by
     (1, "Evening kitchen shift", "Ostiense", -1, "18:00", "21:30", 6, [1, 2, 6]),
     (1, "Evening kitchen shift", "Ostiense", 1, "18:00", "21:30", 6, [2, 4, 10]),
     (1, "Market collection run", "Testaccio", 2, "09:00", "11:30", 3, [4, 5, 11]),
-    (1, "Sunday lunch service", "Ostiense", 4, "10:30", "15:00", 8, [1, 2, 4, 5, 10]),
+    (1, "Lunch service", "Ostiense", 4, "10:30", "15:00", 8, [1, 2, 4, 5, 10]),
     (1, "Evening kitchen shift", "Ostiense", 8, "18:00", "21:30", 6, [2]),
-    (1, "Sunday lunch service", "Ostiense", 26, "10:30", "15:00", 8, []),
+    (1, "Lunch service", "Ostiense", 26, "10:30", "15:00", 8, []),
     (2, "Greenhouse repair", "Garbatella", 3, "10:00", "13:00", 5, [3, 8]),
     (2, "Seed sorting", "Garbatella", 10, "15:00", "17:30", 6, [12]),
     (3, "Homework club", "Pigneto", 5, "16:00", "18:30", 4, [3, 5]),

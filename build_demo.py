@@ -11,8 +11,8 @@ from pathlib import Path
 HERE = Path(__file__).parent
 SEARCH = ("Impact is a demo app for volunteering. People book shifts, log hours, thank each other and see their impact in "
           "charts. Organisations plan shifts, confirm hours, keep a volunteer register and track insurance cover. A blue "
-          "progress ring shows the weekly goal. English and Italian, with invented sample data. Like Strava for volunteers.")
-SCRIPTS = ["words", "icons", "core", "parts", "views", "app"]
+          "progress ring shows the weekly goal. English and Italian, with invented sample data.")
+SCRIPTS = ["words", "icons", "core", "parts", "views", "site", "app"]
 
 
 def read(path):

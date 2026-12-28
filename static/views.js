@@ -1,5 +1,5 @@
 // The screens. Each one has load() to fetch its data and draw(data) to return HTML text.
-const pageTitle = (title, sub = '', side = '') => `<header class="head"><div><h1>${title}</h1>${sub && `<p>${sub}</p>`}</div>${side || `<a class="me" href="#profile" aria-label="${t('profile')}">${avatar(state.me.name)}</a>`}</header>`;
+const pageTitle = (title, sub = '', side = '') => `<header class="head"><div><h1>${title}</h1>${sub && `<p>${sub}</p>`}</div>${side || `<a class="me" href="#profile">${avatar(state.me.name)}<span class="hide">${t('profile')}</span></a>`}</header>`;
 
 // ---------- Home ----------
 
@@ -8,7 +8,7 @@ function feedCard(a) {
   if (a.result) stats.push([t('results')[a.result_kind], number(a.result)]);
   const foot = a.status === 'waiting' ? `<span class="chip wait">${icon('clock', 15)}${t('waiting')}</span>`
     : a.mine ? `<span class="quiet">${t('thanksCount', a.thanks)}</span>`
-      : `<button type="button" class="thanks" data-do="thank" data-id="${a.id}" aria-pressed="${a.thanked}" aria-label="${t('thanksLabel', esc(a.who))}">${icon('hand-heart')}<span>Grazie</span><b>${a.thanks || ''}</b></button>`;
+      : `<button type="button" class="thanks" data-do="thank" data-id="${a.id}" aria-pressed="${a.thanked}">${icon('hand-heart')}<span>Grazie</span><b>${a.thanks || ''}</b><span class="hide">${t('thanksLabel', esc(a.who))}</span></button>`;
   return `<li class="card post"><div class="who">${avatar(a.mine ? state.me.name : a.who, a.cause)}<div><strong>${a.mine ? t('youName') : esc(a.who)}</strong><span>${esc(a.org)}</span></div><time datetime="${a.done_on}">${friendlyDay(a.done_on)}</time></div>
     <div><h3>${esc(a.title)}</h3><p class="quiet">${esc(a.area)}</p></div><div class="foot"><dl>${stats.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>${foot}</div></li>`;
 }
@@ -20,22 +20,21 @@ const home = {
     const next = [];
     if (d.to_log.length) {
       const s = d.to_log[0];
-      next.push(`<section class="card next"><p class="quiet">${t('howWasIt')}</p><h2>${esc(s.title)}</h2><p class="quiet">${esc(s.org)}, ${dayInText(s.day)} ${s.starts}–${s.ends}</p>${button(t('logThis', hoursText(shiftHours(s))), 'log-shift', { data: { id: s.id }, before: 'check' })}</section>`);
+      next.push(`<section class="card glass next"><p class="quiet">${t('howWasIt')}</p><h2>${esc(s.title)}</h2><p class="quiet">${esc(s.org)}, ${dayInText(s.day)} ${s.starts}–${s.ends}</p>${button(t('logThis', hoursText(shiftHours(s))), 'log-shift', { data: { id: s.id }, before: 'check' })}</section>`);
     }
     if (d.next_shift) {
       const s = d.next_shift;
-      next.push(`<section class="card line">${dateBlock(s.day)}<div><p class="quiet">${t('nextShift')}</p><strong>${esc(s.title)}</strong><p class="quiet">${friendlyDay(s.day)}, ${s.starts}–${s.ends}</p></div></section>`);
+      next.push(`<button type="button" class="card glass line" data-do="visit" data-id="${s.id}">${dateBlock(s.day)}<div><p class="quiet">${t('nextShift')}</p><strong>${esc(s.title)}</strong><p class="quiet">${friendlyDay(s.day)}, ${s.starts}–${s.ends}</p></div>${icon('chevron-right')}</button>`);
     } else if (!d.to_log.length) {
-      next.push(`<section class="card next"><h2>${t('noShift')}</h2><p class="quiet">${t('noShiftText')}</p><a class="btn" href="#explore">${icon('compass', 18)}<span>${t('findShift')}</span></a></section>`);
+      next.push(`<section class="card glass next"><h2>${t('noShift')}</h2><p class="quiet">${t('noShiftText')}</p><a class="btn" href="#explore">${icon('compass', 18)}<span>${t('findShift')}</span></a></section>`);
     }
-    if (state.org && state.tasks) next.push(`<a class="card line" href="#organisation">${tile('bell')}<div><strong>${t('tasksTitle', state.tasks)}</strong><p class="quiet">${esc(state.org.name)}</p></div>${icon('chevron-right')}</a>`);
+    if (state.org && state.tasks) next.push(`<a class="card glass line" href="#organisation">${tile('bell')}<div><strong>${t('tasksTitle', state.tasks)}</strong><p class="quiet">${esc(state.org.name)}</p></div>${icon('chevron-right')}</a>`);
     const feed = d.feed.filter((a) => state.show.feed === 'all' || a.close || a.mine);
-    return `<div class="home"><section class="hero"><div class="hero-top"><a class="me" href="#profile" aria-label="${t('profile')}">${avatar(state.me.name)}</a><strong>${t('hello', esc(state.me.name.split(' ')[0]))}</strong></div>
-        ${ring(d.week_hours, d.goal, `<span>${t('thisWeek')}</span><strong>${number(d.week_hours)}</strong><span>${t('ofGoal', number(d.goal))}</span>`, 'big')}
-        <p class="hero-note">${left ? t('goalLeft', hoursText(left)) : t('goalDone')}</p>
-        ${d.streak ? `<p class="streak">${icon('flame', 17)}${t('streak', d.streak)}</p>` : ''}</section>
-      <div class="todo">${next.join('')}</div>
-      <section class="feed"><div class="row"><h2>${t('activity')}</h2>${segment('feed', [['all', t('everyone')], ['close', t('yours')]])}</div>
+    return `<div class="home"><section class="hero bleed"><div class="inner"><div class="hero-top"><a class="me" href="#profile">${avatar(state.me.name)}<span class="hide">${t('profile')}</span></a><span>${t('hello', esc(state.me.name.split(' ')[0]))}</span></div>
+        <div class="stage">${ring(d.week_hours, d.goal, `<span>${t('thisWeek')}</span><strong>${number(d.week_hours)}</strong><span>${t('ofGoal', number(d.goal))}</span>`, 'big')}
+          <div><h1>${left ? t('goalLeft', hoursText(left)) : t('goalDone')}</h1>${d.streak ? `<p class="streak">${icon('flame', 20)}${t('streak', d.streak)}</p>` : ''}</div></div>
+        <div class="todo">${next.join('')}</div></div></section>
+      <section class="feed inner"><div class="row"><h2>${t('activity')}</h2>${segment('feed', [['all', t('everyone')], ['close', t('yours')]])}</div>
         ${feed.length ? `<ul>${feed.map(feedCard).join('')}</ul>` : empty('hand-heart', t('feedEmpty'))}</section></div>`;
   },
 };
@@ -45,12 +44,12 @@ const home = {
 function shiftCard(s) {
   const free = s.places - s.taken;
   let action;
-  if (s.booked) action = button(t('booked'), 'book', { kind: 'done', data: { id: s.id }, before: 'check', label2: t('cancelBooking', esc(s.title)) });
+  if (s.booked) action = button(t('booked'), 'book', { kind: 'done', data: { id: s.id }, before: 'check', label2: `${t('booked')}. ${t('cancelBooking', esc(s.title))}` });
   else if (!s.member) action = button(t('joinFirst'), 'organisation', { kind: 'second', data: { id: s.org_id } });
   else if (!s.insured) action = `<span class="chip bad">${icon('shield-alert', 15)}${t('noCoverThen')}</span>`;
   else if (free <= 0) action = '';
   else action = button(t('book'), 'book', { data: { id: s.id }, label2: t('bookLabel', esc(s.title)) });
-  return `<li class="card line shift">${dateBlock(s.day)}<div><strong>${esc(s.title)}</strong><p class="quiet">${esc(s.org)}, ${esc(s.area)}</p><p class="quiet">${friendlyDay(s.day)}, ${s.starts}–${s.ends}</p></div><div class="end"><span class="places ${free <= 2 ? 'few' : ''}">${free > 0 ? t('placesLeft', free) : t('full')}</span>${action}</div></li>`;
+  return `<li class="card line shift">${dateBlock(s.day)}<div><button type="button" class="open" data-do="visit" data-id="${s.id}"><strong>${esc(s.title)}</strong></button><p class="quiet">${esc(s.org)}, ${esc(s.area)}</p><p class="quiet">${friendlyDay(s.day)}, ${s.starts}–${s.ends}</p></div><div class="end"><span class="places ${free <= 2 ? 'few' : ''}">${free > 0 ? t('placesLeft', free) : t('full')}</span>${action}</div></li>`;
 }
 
 const explore = {
@@ -169,18 +168,13 @@ const profile = {
     return `<div class="page">${pageTitle(esc(x.name), esc(x.email), button(t('signOut'), 'logout', { kind: 'second', before: 'log-out' }))}
       <div class="grid"><div class="col"><section class="card"><h2>${t('weeklyGoal')}</h2><p class="quiet">${t('goalText')}</p><div class="stepper"><button type="button" data-do="goal" data-by="-0.5" aria-label="${t('less')}">${icon('minus')}</button><output>${hoursText(d.goal)}</output><button type="button" data-do="goal" data-by="0.5" aria-label="${t('more')}">${icon('plus')}</button></div></section>
         <section class="card"><h2>${t('language')}</h2><div class="segment" role="group"><button type="button" data-do="language" data-value="en" lang="en" aria-pressed="${state.lang === 'en'}">English</button><button type="button" data-do="language" data-value="it" lang="it" aria-pressed="${state.lang === 'it'}">Italiano</button></div></section>
-        <section class="card"><h2>${t('yourOrgs')}</h2>${d.memberships.length ? `<ul class="plain">${d.memberships.map((m) => `<li>${tile(CAUSE_ICON[m.cause])}<div><strong>${esc(m.org)}</strong><p class="quiet">${m.start ? t('since', dayText(m.start, true)) : t('asked')}</p></div>${m.cover ? coverChip(m.cover) : ''}</li>`).join('')}</ul>` : `<p class="quiet">${t('noOrgs')}</p>`}</section></div>
+        <section class="card"><h2>${t('yourOrgs')}</h2>${d.memberships.length ? `<ul class="plain">${d.memberships.map((m) => `<li>${tile(CAUSE_ICON[m.cause])}<div><strong>${esc(m.org)}</strong><p class="quiet">${m.start ? t('since', dayText(m.start, true)) : t('asked')}</p></div>${m.cover ? coverChip(m.cover) : ''}</li>`).join('')}</ul>` : `<p class="quiet">${t('noOrgs')}</p>`}</section>
+        ${state.org ? '' : `<a class="card line" href="#organisation">${tile('building-2')}<div><strong>${t('newOrg')}</strong><p class="quiet">${t('newOrgText')}</p></div>${icon('chevron-right')}</a>`}</div>
       <section class="card wide"><h2>${t('details')}</h2><p class="quiet">${icon('lock', 15)} ${t('detailsText')}</p>${detailsForm(x)}</section></div></div>`;
   },
 };
 const detailsForm = (x) => `<form class="form" data-send="details">${field('me-tax_code', t('taxCode'), `maxlength="16" autocapitalize="characters" autocomplete="off" value="${esc(x.tax_code)}"`)}<p class="or">${t('orBirth')}</p>
   <div class="two">${field('me-birth_date', t('birthDate'), `type="date" max="${state.today}" value="${esc(x.birth_date)}"`)}${field('me-birth_place', t('birthPlace'), `maxlength="80" value="${esc(x.birth_place)}"`)}</div>${field('me-residence', t('residence'), `maxlength="160" autocomplete="street-address" value="${esc(x.residence)}" required`)}<button class="btn"><span>${t('save')}</span></button></form>`;
-
-const welcome = () => `<div class="welcome"><section class="hero"><div class="brand">${mark}Impact</div>${ring(4, 5, `<span>${t('thisWeek')}</span><strong>4</strong><span>${t('ofGoal', 5)}</span>`, 'big')}<h1>${t('welcomeTitle')}</h1><p>${t('welcomeText')}</p></section>
-  <section class="enter">${segment('account', [['signin', t('signIn')], ['signup', t('signUp')]])}${state.show.account === 'signin'
-    ? `<form class="form" data-send="login">${field('in-email', t('email'), 'type="email" autocomplete="email" required')}${field('in-password', t('password'), 'type="password" autocomplete="current-password" required')}<button class="btn"><span>${t('signIn')}</span></button></form>`
-    : `<form class="form" data-send="signup">${field('up-name', t('name'), 'autocomplete="name" maxlength="80" required')}${field('up-email', t('email'), 'type="email" autocomplete="email" required')}${field('up-password', t('password'), 'type="password" autocomplete="new-password" minlength="10" required', t('passwordHint'))}<button class="btn"><span>${t('signUp')}</span></button></form>`}
-    <div class="segment small" role="group"><button type="button" data-do="language" data-value="en" lang="en" aria-pressed="${state.lang === 'en'}">English</button><button type="button" data-do="language" data-value="it" lang="it" aria-pressed="${state.lang === 'it'}">Italiano</button></div></section></div>`;
 
 const VIEWS = { home, explore, insights, organisation, profile };
 

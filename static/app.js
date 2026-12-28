@@ -36,20 +36,23 @@ async function draw() {
 function paint(entering = false) {
   document.documentElement.lang = state.lang;
   document.body.dataset.view = state.view || 'welcome';
+  // The phone's status bar takes the colour of whatever is at the top of the screen.
+  $('meta[name=theme-color]').content = !state.me || state.view === 'home' ? '#1424a0' : getComputedStyle(document.body).backgroundColor;
   $('#nav').hidden = !state.me;
   $('#nav').innerHTML = state.me ? navigation() : '';
   const footer = window.impactFooter ? `<footer>${window.impactFooter[state.lang]}</footer>` : '';
-  $('#main').innerHTML = (state.me ? VIEWS[state.view].draw(state.data) : welcome()) + footer;
+  $('#main').innerHTML = (state.me ? VIEWS[state.view].draw(state.data) : site()) + footer;
   $('#main').classList.toggle('enter', entering);
   restore();
   if (entering) { scrollTo(0, 0); $('#main').focus({ preventScroll: true }); }
 }
 
+// The last place in the menu depends on the person: their organisation if they run one, their profile if not.
 function navigation() {
   const link = (view, name, label, count = 0) => `<a href="#${view}" ${state.view === view ? 'aria-current="page"' : ''}>${icon(name, 22)}<span>${label}</span>${count ? `<b aria-label="${t('tasksTitle', count)}">${count}</b>` : ''}</a>`;
   return `<a class="brand" href="#home">${mark}<span>Impact</span></a>${link('home', 'house', t('home'))}${link('explore', 'compass', t('explore'))}
     <button type="button" class="add" data-do="log">${icon('plus', 24)}<span>${t('log')}</span></button>
-    ${link('insights', 'chart-no-axes-column', t('insights'))}${link('organisation', 'building-2', t('organisation'), state.org ? state.tasks : 0)}`;
+    ${link('insights', 'chart-no-axes-column', t('insights'))}${state.org ? link('organisation', 'building-2', t('organisation'), state.tasks) : link('profile', 'user', t('youName'))}`;
 }
 
 const restore = () => Object.entries(drafts).forEach(([id, value]) => { const el = document.getElementById(id); if (el) el.value = value; });
@@ -120,6 +123,7 @@ let goalTimer;
 const actions = {
   show: ({ key, value }) => {
     state.show[key] = key === 'week' ? Number(value) : value;
+    if (key === 'account') { openSheet(accountSheet()); return; }
     if (key === 'insights') { state.show.week = 11; draw(); } else paint();
   },
   language: ({ value }) => {
@@ -128,6 +132,17 @@ const actions = {
     paint();
   },
   close: closeSheet,
+  account: ({ value }) => { state.show.account = value; openSheet(accountSheet()); },
+  demo: () => attempt(async () => { await post('/api/login', { email: 'sara@example.org', password: 'demo' }); }),
+  legal: ({ value }) => openSheet(legalSheet(value)),
+  jump: ({ to }) => document.getElementById(to).scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' }),
+  visit: ({ id }) => { const s = state.view === 'home' ? state.data.next_shift : byId(state.data.shifts, id); openSheet(visitSheet(s, state.view === 'home' || s.booked)); },
+  'calendar-file': ({ id }) => {
+    const s = state.view === 'home' ? state.data.next_shift : byId(state.data.shifts, id);
+    const link = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([calendarFile(s)], { type: 'text/calendar' })), download: 'impact.ics' });
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  },
   'close-link': () => { closeSheet(); location.hash = 'profile'; },
   logout: () => attempt(async () => { await post('/api/logout'); forget(''); Object.assign(state, { me: null, org: null, view: '', data: null }); location.hash = ''; }),
 
@@ -151,7 +166,7 @@ const actions = {
   },
   book: async ({ id }) => {
     const shift = byId(state.data.shifts, id);
-    const flip = () => { shift.booked = !shift.booked; shift.taken += shift.booked ? 1 : -1; if (state.view === 'explore') $('#explore-list').innerHTML = explore.list(state.data); };
+    const flip = () => { shift.booked = !shift.booked; shift.taken += shift.booked ? 1 : -1; if (state.view === 'explore') $('#explore-list').innerHTML = explore.list(state.data); if ($('#sheet').open) openSheet(visitSheet(shift, shift.booked)); };
     flip();
     try { await post(`/api/shifts/${id}/book`, { book: shift.booked }); say(t(shift.booked ? 'bookedText' : 'cancelledText')); } catch (error) { flip(); say(problem(error)); }
   },
@@ -186,8 +201,8 @@ const actions = {
 
 const inSheet = async (work) => { await work; closeSheet(); };
 const forms = {
-  login: (x) => post('/api/login', x),
-  signup: (x) => post('/api/signup', x),
+  login: (x) => inSheet(post('/api/login', x)),
+  signup: (x) => inSheet(post('/api/signup', x)),
   details: (x) => post('/api/details', x),
   organisation: (x) => post('/api/organisations', x),
   policy: (x) => inSheet(post('/api/org/policy', x)),

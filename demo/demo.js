@@ -273,8 +273,8 @@
 
   window.impactWaits = true;
   window.impactFooter = {
-    en: 'Demo with sample data. Every person, organisation and policy is invented. What you add stays on this page and disappears when you close it, so please do not enter real details. To sign in again, use sara@example.org and any password.',
-    it: 'Demo con dati di esempio. Persone, enti e polizze sono inventati. Quello che aggiungi resta in questa pagina e sparisce quando la chiudi, quindi non inserire dati reali. Per accedere di nuovo, usa sara@example.org e una password qualsiasi.',
+    en: 'Demo with sample data. Every person, organisation and policy is invented. What you add stays on this page and disappears when you close it, so please do not enter real details.',
+    it: 'Demo con dati di esempio. Persone, enti e polizze sono inventati. Quello che aggiungi resta in questa pagina e sparisce quando la chiudi, quindi non inserire dati reali.',
   };
   window.impactFill = fill;
   window.impactServer = async (method, path, data) => {
@@ -285,7 +285,11 @@
 
   addEventListener('DOMContentLoaded', () => {
     const start = async (saved) => {
-      if (saved?.db) { db = saved.db; Object.assign(drafts, saved.drafts); Object.assign(state.show, saved.show); } else await fill(window.IMPACT_SAMPLE);
+      if (saved?.db) { db = saved.db; Object.assign(drafts, saved.drafts); Object.assign(state.show, saved.show); } else {
+        await fill(window.IMPACT_SAMPLE);
+        // People start at the front door. A link to a screen, such as #explore, opens it signed in.
+        if (!location.hash) await window.impactServer('POST', '/api/logout');
+      }
       draw();
     };
     const hot = window.claude?.hot;

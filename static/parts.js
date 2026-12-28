@@ -16,7 +16,10 @@ const segment = (key, options) => `<div class="segment" role="group">${options.m
 function ring(value, goal, inside, extra = '') {
   const length = 2 * Math.PI * 52;
   const part = Math.min(1, goal ? value / goal : 0);
-  return `<div class="ring ${extra}" role="img" aria-label="${esc(t('ringLabel', number(value), number(goal)))}"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52"/><circle class="done" cx="60" cy="60" r="52" stroke-dasharray="${length}" style="--full:${length};--rest:${length * (1 - part)}" ${part === 0 ? 'opacity="0"' : ''}/></svg><div>${inside}</div></div>`;
+  const arc = `cx="60" cy="60" r="52" stroke-dasharray="${length}" ${part === 0 ? 'opacity="0"' : ''}`;
+  // The big ring also lights the hero: the same arc again, blurred. More hours, more light, and never quite dark.
+  const lamp = extra === 'big' ? `<svg class="lamp" viewBox="0 0 120 120" aria-hidden="true"><circle class="pilot" cx="60" cy="60" r="52"/><circle class="halo" ${arc}/><circle class="glow" ${arc}/></svg>` : '';
+  return `<div class="ring ${extra}" role="img" style="--p:${part};--full:${length};--rest:${length * (1 - part)}" aria-label="${esc(t('ringLabel', number(value), number(goal)))}">${lamp}<svg class="track" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52"/><circle class="done" ${arc}/></svg><div>${inside}</div></div>`;
 }
 
 const coverChip = (cover) => {

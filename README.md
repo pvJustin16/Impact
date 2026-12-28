@@ -1,6 +1,6 @@
 # Impact
 
-Strava for volunteering, with the paperwork done properly.
+Volunteering in Italy, with the paperwork done properly.
 
 Volunteers book shifts, log their hours and see what their time became. Organisations plan shifts, confirm hours, keep the volunteer register and always know who is insured.
 
@@ -39,6 +39,7 @@ Sign in as `sara@example.org` with the password `impact-sample`. She volunteers 
 
 ```bash
 pytest                           # run the tests
+playwright install chromium      # once, so the browser tests run too
 python build_demo.py             # rebuild docs/index.html after changing the page
 ```
 
@@ -56,8 +57,10 @@ Python, Flask and SQLite on the server. Plain HTML, CSS and JavaScript in the br
 | `static/` | The page: `core.js` (state), `parts.js` (building blocks), `views.js` (screens), `app.js` (actions), `words.js` (both languages) |
 | `demo/demo.js` | A copy of the server that runs in the browser, for the public demo |
 | `sql/practice.sql` | Ten SQL questions about the data, from easy to harder |
-| `tests/` | Tests for the rules, the permissions, the analytics and the full journey |
+| `tests/` | Tests for the rules, the permissions, the analytics, the design system, and real journeys in a browser with an accessibility check |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | How to propose a change |
 | [`docs/design.md`](docs/design.md) | Why it looks the way it does, with the research behind it |
+| [`docs/roadmap.md`](docs/roadmap.md) | What to build next, and how that is decided |
 
 ### Four decisions worth knowing
 
@@ -86,6 +89,8 @@ This is a first version for demonstration. Before an organisation uses it with r
 - checks on who can register an organisation
 - hosting with HTTPS, backups and a production server
 - a review by a lawyer or a volunteer service centre (CSV)
+
+The privacy notice and terms inside the demo cover the demo only. [`docs/legal-review.md`](docs/legal-review.md) lists what was checked and what a lawyer still has to do.
 
 ## Settings
 
