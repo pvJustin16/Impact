@@ -100,6 +100,20 @@ The privacy notice and terms inside the demo cover the demo only. [`docs/legal-r
 | `IMPACT_DATABASE` | Path of the database file |
 | `IMPACT_HTTPS` | Set to `1` behind HTTPS, so cookies are only sent securely |
 
+## Updates
+
+<sub>**28 Dec 2026** Privacy notice, terms and a first legal review</sub><br>
+<sub>**28 Dec 2026** Front page in English and Italian</sub><br>
+<sub>**28 Dec 2026** Shift details, with calendar and map</sub><br>
+<sub>**28 Dec 2026** Menu that depends on the person</sub><br>
+<sub>**28 Dec 2026** New visual system: grid, type scale, glass and light</sub><br>
+<sub>**28 Dec 2026** Browser and accessibility tests</sub><br>
+<sub>**23 Dec 2026** Every screen redesigned</sub><br>
+<sub>**23 Dec 2026** Shifts, goals, results and analytics</sub><br>
+<sub>**23 Dec 2026** First version: hours, register and insurance cover</sub>
+
+<sub>More in the [changelog](CHANGELOG.md).</sub>
+
 ## Credits
 
 Built by [Justin Plammootil Varghese](https://github.com/pvJustin16) with Claude Code. The typeface is Geist (SIL Open Font License) and the icons are Lucide (ISC License).
